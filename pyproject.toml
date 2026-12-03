@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aegis-lib-kawabou"
-version = "0.1.1"
+version = "0.2.0"
 description = "河川・ダム観測値 (国土交通省「川の防災情報」) の取り込みライブラリ (Python 版、Aegis ハブ種別ライブラリ)"
 requires-python = ">=3.11"
 dependencies = ["aegis-lib-core>=0.1.0"]

@@ -3038,5 +3038,8 @@
     }
   ],
   "fetchedSystems": 1,
-  "failures": []
+  "failures": [],
+  "shardIndex": 0,
+  "shardCount": 10,
+  "cachedSystems": 1
 }

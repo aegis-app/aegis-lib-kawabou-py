@@ -10,9 +10,16 @@ Node 版 aegis-lib-kawabou の source.ts の移植。川の防災情報
 
 📌 Node 版との表現差:
 - 同期 API のため巡回の並行はスレッドプールで行い、下書きと
-  失敗は水系コード順で決定的に返す (Node 版は取得完了順で不定。
-  集合としては同一)
+  失敗は水系コード順で決定的に返す (Node 版も v0.2.0 の統合
+  スナップショットは水系コード順で決定的。シャード内の取得
+  完了順だけが不定で、集合としては同一)
 - 速度制限 (system_delay_ms) は各ワーカーが処理の最後に空ける
+
+🔀 分割巡回 (v0.2.0〜、Node 版 source.ts と同じ設計): 水系一覧を
+K 分割し、呼び出しごとに1シャードだけを取得して残りは
+KawabouShardRotation のキャッシュの前回値を返す。全水系一括
+巡回が招いた上流 API の無応答化 (ハブ判断記録 2) への恒久
+対策。詳細は DESIGN.md。
 """
 
 from __future__ import annotations
@@ -206,16 +213,79 @@ class RiverSystemFailure:
         return {"rsysCode": self.rsys_code, "message": self.message}
 
 
+class KawabouShardRotation:
+    """分割巡回の状態 (シャード回転カーソル + 水系ごとの下書きキャッシュ)。
+
+    📌 保持役は利用側: KawabouMasterResolver と同じく、ポーリングを
+    またいで同じインスタンスを使い回すことで回転が進み、キャッシュが
+    育つ。インスタンスを毎回作り直すと常にコールドスタート
+    (シャード0のみ取得) になる。Node 版 KawabouShardRotation の鏡像。
+    """
+
+    def __init__(self, shard_count: int = 10):
+        # 🔀 シャード数 (水系一覧を何分割するか)
+        self.shard_count = max(1, int(shard_count))
+        # 🔁 次に取得するシャードの番号
+        self._cursor = 0
+        # 📦 水系コード → その水系の最新の下書き (取得成功のたびに
+        # 置き換え。失敗した水系は前回分が残り、統合から落ちない)
+        self._cache: dict[int | float, tuple[list[RiverDraft], list[DamDraft]]] = {}
+
+    def take_shard(self, rsys_codes: list[int | float]) -> tuple[int, list[int | float]]:
+        """今回の呼び出しで取得する水系を決め、カーソルを1つ進める。
+
+        割り当ては水系コード昇順の位置によるラウンドロビン
+        (位置 % シャード数 == シャード番号)。マスタ一覧から消えた
+        水系はキャッシュからも落とす。
+        """
+        alive = set(rsys_codes)
+        for code in [c for c in self._cache if c not in alive]:
+            del self._cache[code]
+        shard_index = self._cursor
+        self._cursor = (self._cursor + 1) % self.shard_count
+        targets = [c for i, c in enumerate(rsys_codes) if i % self.shard_count == shard_index]
+        return shard_index, targets
+
+    def store(
+        self,
+        rsys_code: int | float,
+        river_drafts: list[RiverDraft],
+        dam_drafts: list[DamDraft],
+    ) -> None:
+        """取得に成功した水系の下書きでキャッシュを置き換える。"""
+        self._cache[rsys_code] = (list(river_drafts), list(dam_drafts))
+
+    def build_snapshot(self) -> tuple[list[RiverDraft], list[DamDraft], int]:
+        """キャッシュ全体を水系コード昇順に統合する。
+
+        戻り値の3番目は統合に含まれる水系の数 (= 充足度)。
+        """
+        river_drafts: list[RiverDraft] = []
+        dam_drafts: list[DamDraft] = []
+        for code in sorted(self._cache):
+            rivers, dams = self._cache[code]
+            river_drafts.extend(rivers)
+            dam_drafts.extend(dams)
+        return river_drafts, dam_drafts, len(self._cache)
+
+
 @dataclass
 class RiverSnapshot:
     """河川スナップショット (利用側が遷移判定つきでストアへ流す形)。"""
 
     river_drafts: list[RiverDraft] = field(default_factory=list)
     dam_drafts: list[DamDraft] = field(default_factory=list)
-    # ✅ 現在値の取得に成功した水系の数
+    # ✅ 今回の呼び出しで現在値の取得に成功した水系の数
+    # (シャード内の成功数。統合全体の水系数ではない)
     fetched_systems: int = 0
-    # ❌ 取得に失敗した水系と理由
+    # ❌ 今回の呼び出しで取得に失敗した水系と理由
     failures: list[RiverSystemFailure] = field(default_factory=list)
+    # 🔀 今回取得したシャードの番号 (0 〜 shard_count-1)
+    shard_index: int = 0
+    # 🔀 シャード数
+    shard_count: int = 10
+    # 📦 統合スナップショットに含まれる水系の数 (充足度)
+    cached_systems: int = 0
 
     def to_dict(self) -> dict:
         return {
@@ -223,6 +293,9 @@ class RiverSnapshot:
             "damDrafts": [d.to_dict() for d in self.dam_drafts],
             "fetchedSystems": self.fetched_systems,
             "failures": [f.to_dict() for f in self.failures],
+            "shardIndex": self.shard_index,
+            "shardCount": self.shard_count,
+            "cachedSystems": self.cached_systems,
         }
 
 
@@ -231,13 +304,23 @@ def fetch_river_snapshot(
     resolver: KawabouMasterResolver | None = None,
     concurrency: int = 8,
     system_delay_ms: int = 0,
+    rotation: KawabouShardRotation | None = None,
+    shard_count: int | None = None,
 ) -> RiverSnapshot:
-    """現在観測時刻 → 水系一覧 → 水系ごとの現在値、の順に取得し、
-    観測所マスタで名前・基準水位を補って下書きへ変換する。1水系の
-    失敗はその水系だけを failures に記録し、全体は止めない。
+    """現在観測時刻 → 水系一覧 → 今回のシャードの水系だけ現在値を
+    取得し、観測所マスタで名前・基準水位を補って下書きへ変換する。
+    戻り値はキャッシュと統合した全水系分のスナップショット
+    (今回のシャードは最新値、それ以外は前回値)。1水系の失敗は
+    その水系だけを failures に記録し、全体は止めない。
+
+    rotation は分割巡回の状態で、利用側が保持して使い回す
+    (渡さなければ毎回コールドスタートになる)。shard_count は
+    rotation を渡さない場合に暗黙生成される状態へ適用される。
     """
     fetch = fetch_json if fetch_json is not None else _fetch_json_default
     resolver = resolver if resolver is not None else KawabouMasterResolver(fetch_json=fetch)
+    if rotation is None:
+        rotation = KawabouShardRotation(shard_count=shard_count if shard_count is not None else 10)
     concurrency = max(1, int(concurrency))
     system_delay_ms = max(0, int(system_delay_ms))
 
@@ -247,6 +330,10 @@ def fetch_river_snapshot(
     rsys_codes = resolver.ensure_rsys_codes(concurrency)
     if not rsys_codes:
         raise KawabouSourceError("水系一覧を取得できませんでした")
+
+    # 🔀 今回のシャードを確定する (カーソルが進み、キャッシュの
+    # 掃除もここで行われる)
+    shard_index, targets = rotation.take_shard(rsys_codes)
 
     def work(rsys_code: int | float) -> tuple[object | None, RiverSystemFailure | None]:
         try:
@@ -283,14 +370,22 @@ def fetch_river_snapshot(
             if system_delay_ms > 0:
                 time.sleep(system_delay_ms / 1000)
 
-    snapshot = RiverSnapshot()
-    workers = max(1, min(concurrency, len(rsys_codes)))
+    snapshot = RiverSnapshot(shard_index=shard_index, shard_count=rotation.shard_count)
+    workers = max(1, min(concurrency, len(targets)))
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        for converted, failure in pool.map(work, rsys_codes):
-            if converted is not None:
-                snapshot.river_drafts.extend(converted.river_drafts)
-                snapshot.dam_drafts.extend(converted.dam_drafts)
-                snapshot.fetched_systems += 1
-            if failure is not None:
-                snapshot.failures.append(failure)
+        results = list(pool.map(work, targets))
+    for rsys_code, (converted, failure) in zip(targets, results):
+        if converted is not None:
+            # 📥 成功した水系はキャッシュを最新の下書きへ置き換える
+            # (失敗した水系は store されず前回分が残る)
+            rotation.store(rsys_code, converted.river_drafts, converted.dam_drafts)
+            snapshot.fetched_systems += 1
+        if failure is not None:
+            snapshot.failures.append(failure)
+    # 📦 統合スナップショットとして返す (今回のシャードは最新値、
+    # それ以外はキャッシュの前回値)
+    river_drafts, dam_drafts, cached_systems = rotation.build_snapshot()
+    snapshot.river_drafts = river_drafts
+    snapshot.dam_drafts = dam_drafts
+    snapshot.cached_systems = cached_systems
     return snapshot

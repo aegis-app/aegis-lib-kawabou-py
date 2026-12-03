@@ -29,6 +29,7 @@ from .convert import (
 )
 from .source import (
     KawabouMasterResolver,
+    KawabouShardRotation,
     KawabouSourceError,
     RiverSnapshot,
     RiverSystemFailure,
@@ -50,6 +51,7 @@ __all__ = [
     "DamDraft",
     "DamEvent",
     "KawabouMasterResolver",
+    "KawabouShardRotation",
     "KawabouSourceError",
     "LevelStateResult",
     "RiverDraft",
@@ -77,4 +79,4 @@ __all__ = [
     "parse_rvr_master",
 ]
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
