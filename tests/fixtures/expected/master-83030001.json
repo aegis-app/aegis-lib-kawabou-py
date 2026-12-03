@@ -1,0 +1,398 @@
+{
+  "stg": [
+    [
+      "2132000400004",
+      {
+        "name": "調布橋",
+        "thresholds": {
+          "standby": 0.2,
+          "caution": 1,
+          "refuge": 1.2,
+          "danger": 1.6,
+          "flood": 3.3
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000400096",
+      {
+        "name": "昭和用水上流",
+        "thresholds": {
+          "standby": null,
+          "caution": null,
+          "refuge": null,
+          "danger": null,
+          "flood": null
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000400098",
+      {
+        "name": "日野市栄町",
+        "thresholds": {
+          "standby": null,
+          "caution": null,
+          "refuge": null,
+          "danger": null,
+          "flood": null
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000400005",
+      {
+        "name": "日野橋",
+        "thresholds": {
+          "standby": 2,
+          "caution": 2.8,
+          "refuge": null,
+          "danger": null,
+          "flood": null
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000400097",
+      {
+        "name": "国立市谷保",
+        "thresholds": {
+          "standby": null,
+          "caution": null,
+          "refuge": null,
+          "danger": null,
+          "flood": null
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000400095",
+      {
+        "name": "日野市落川",
+        "thresholds": {
+          "standby": null,
+          "caution": null,
+          "refuge": null,
+          "danger": null,
+          "flood": null
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000400009",
+      {
+        "name": "石原",
+        "thresholds": {
+          "standby": 4,
+          "caution": 4.3,
+          "refuge": 4.3,
+          "danger": 4.9,
+          "flood": 7.2
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000400092",
+      {
+        "name": "二ヶ領上河原堰上流",
+        "thresholds": {
+          "standby": null,
+          "caution": null,
+          "refuge": null,
+          "danger": null,
+          "flood": null
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000400094",
+      {
+        "name": "多摩区登戸",
+        "thresholds": {
+          "standby": null,
+          "caution": null,
+          "refuge": null,
+          "danger": null,
+          "flood": null
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000400010",
+      {
+        "name": "玉川",
+        "thresholds": {
+          "standby": null,
+          "caution": null,
+          "refuge": null,
+          "danger": null,
+          "flood": null
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000400006",
+      {
+        "name": "田園調布（上）",
+        "thresholds": {
+          "standby": 4.5,
+          "caution": 6,
+          "refuge": 7.6,
+          "danger": 8.4,
+          "flood": 10.8
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000400007",
+      {
+        "name": "田園調布（下）",
+        "thresholds": {
+          "standby": null,
+          "caution": null,
+          "refuge": null,
+          "danger": null,
+          "flood": null
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000400060",
+      {
+        "name": "戸手",
+        "thresholds": {
+          "standby": null,
+          "caution": null,
+          "refuge": null,
+          "danger": null,
+          "flood": null
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000400008",
+      {
+        "name": "多摩川河口",
+        "thresholds": {
+          "standby": 2.3,
+          "caution": 2.8,
+          "refuge": null,
+          "danger": null,
+          "flood": null
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "0332900400079",
+      {
+        "name": "万年橋",
+        "thresholds": {
+          "standby": null,
+          "caution": null,
+          "refuge": null,
+          "danger": null,
+          "flood": null
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "0486500400021",
+      {
+        "name": "丹波山",
+        "thresholds": {
+          "standby": 0.7,
+          "caution": 1.1,
+          "refuge": null,
+          "danger": null,
+          "flood": null
+        },
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000400091",
+      {
+        "name": "六郷橋下流",
+        "thresholds": {
+          "standby": null,
+          "caution": null,
+          "refuge": null,
+          "danger": null,
+          "flood": null
+        },
+        "lat": null,
+        "lon": null
+      }
+    ]
+  ],
+  "rn": [
+    [
+      "0332900100043",
+      {
+        "name": "調布",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "0332900100053",
+      {
+        "name": "国立",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "0332900100054",
+      {
+        "name": "福生",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "0332900100055",
+      {
+        "name": "羽村",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "0332900100060",
+      {
+        "name": "梅郷",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "0332900100063",
+      {
+        "name": "御岳山",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "0332900100064",
+      {
+        "name": "奥多摩",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "0332900100071",
+      {
+        "name": "府中",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000100004",
+      {
+        "name": "小河内",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000100006",
+      {
+        "name": "多摩上",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000100007",
+      {
+        "name": "多摩",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000100008",
+      {
+        "name": "日野橋",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000100009",
+      {
+        "name": "御岳",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ],
+    [
+      "2132000100010",
+      {
+        "name": "田園調布（下）",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ]
+  ],
+  "dam": [
+    [
+      "0332900700101",
+      {
+        "name": "白丸調整池",
+        "thresholds": null,
+        "lat": null,
+        "lon": null
+      }
+    ]
+  ]
+}
